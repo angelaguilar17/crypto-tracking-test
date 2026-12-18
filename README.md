@@ -57,7 +57,7 @@ El backend es un **monolito modular con arquitectura en capas**:
 ### 1. Clonar el repositorio
  
 ```bash
-git clone https://github.com/TU_USUARIO/crypto-tracking.git
+git clone https://github.com/angelaguilar17/crypto-tracking-test.git
 cd crypto-tracking
 ```
  
