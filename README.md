@@ -14,7 +14,7 @@ Aplicación que sincroniza periódicamente las 15 criptomonedas con mayor capita
 6. [Funcionalidades](#funcionalidades)
 7. [Base de datos y migraciones](#base-de-datos-y-migraciones)
 8. [Documentación de la API](#documentación-de-la-api)
-9. [Estructura del proyecto](#estructura-del-proyecto)
+9. [Pruebas Unitarias](#pruebas_unitarias)
 10. [Problemas conocidos](#problemas-conocidos)
 11. [Mejoras futuras](#mejoras-futuras)
  
@@ -145,8 +145,6 @@ Todas se definen en el archivo `.env` de la raíz (no se versiona). El archivo `
  
 ---
  
-
- 
 ## Base de datos y migraciones
  
 La base de datos se crea en dos pasos:
@@ -262,31 +260,20 @@ curl -X DELETE http://localhost:3000/items/1   # 204 No Content
 Los campos no permitidos (por ejemplo, `status`) se rechazan con `400`.
  
 ---
- 
-## Estructura del proyecto
- 
+
+## Pruebas unitarias
+
+Desde la carpeta `backend/`:
+
+```bash
+npm run test
 ```
-crypto-tracking/
-├── docker-compose.yml        # PostgreSQL + Adminer
-├── .env.example              # Plantilla de variables de entorno
-├── backend/                  # NestJS
-│   └── src/
-│       ├── main.ts           # Arranque, CORS, validación global y Swagger
-│       ├── app.module.ts     # Módulo raíz: configuración y conexión a la base
-│       ├── common/           # Código compartido (transformador de decimales)
-│       ├── database/         # Data source y migraciones
-│       ├── coins/            # Módulo de monedas e historial
-│       ├── items/            # Módulo de alertas (CRUD /items)
-│       └── sync/             # Módulo de sincronización con CoinGecko
-└── frontend/                 # Angular
-    └── src/app/
-        ├── components/       # Encabezado y diálogo de confirmación
-        ├── models/           # Interfaces de los datos
-        ├── services/         # Comunicación con la API y notificaciones
-        └── pages/            # Pantallas: monedas, detalle, alertas, formulario
-```
- 
----
+- **src/coins/coins.service.spec.ts:** Creación y actualización de monedas sin duplicados, carga del historial inicial y que no se repitan precios.
+- **src/sync/coingecko.client.spec.ts:** Traducción de la respuesta de CoinGecko, descarte de monedas sin precio y manejo de errores de la API (por ejemplo, 429).
+- **src/items/items.service.spec.ts:** Evaluación de alertas: condiciones `above` y `below`, caso límite (precio igual al objetivo) y que solo se revisen las alertas activas
+Resultado esperado: **12 pruebas aprobadas** en 3 archivos.
+
+Las pruebas usan **Vitest** y dobles de prueba (*mocks*) del repositorio y de `fetch`, por lo que **no requieren base de datos ni conexión a internet**.
  
 ## Problemas conocidos
  
@@ -296,8 +283,7 @@ crypto-tracking/
  
 ## Mejoras futuras
  
-- Evaluar automáticamente las alertas en cada sincronización y notificar al usuario cuando se cumplan.
-- Pruebas unitarias y de integración.
+- Notificar al usuario cuando se cumplan las alertas.
 - Contenerizar el backend y el frontend para levantar todo con `docker compose up`.
 - Portafolio de inversiones como un módulo nuevo (compras y ganancia/pérdida).
 - Autenticación de usuarios, para que cada uno tenga sus propias alertas.
