@@ -72,8 +72,8 @@ export class ItemsService {
 
             const reached = 
                 alert.condition === AlertCondition.ABOVE
-                ? currentPrice > alert.targetPrice // precio sube
-                : currentPrice < alert.targetPrice; // precio baja
+                ? currentPrice >= alert.targetPrice // precio sube
+                : currentPrice <= alert.targetPrice; // precio baja
 
             if (reached) {
                 await this.alertRepo.update(alert.id, {
