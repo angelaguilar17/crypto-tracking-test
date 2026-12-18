@@ -1,0 +1,53 @@
+<h1>Criptomonedas</h1>
+<p class="subtitle">Top 10 por capitalización de mercado</p>
+
+@if (loading()) {
+  <p>Cargando monedas...</p>
+}
+
+@if (errorMessage()) {
+  <p class="error">{{ errorMessage() }}</p>
+}
+
+@if (!loading() && !errorMessage()) {
+  <table class="coins-table">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Moneda</th>
+        <th>Precio</th>
+        <th>24 h</th>
+        <th>Capitalización</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (coin of coins(); track coin.id) {
+        <tr [routerLink]="['/coins', coin.id]" class="clickable">
+          <td>{{ coin.marketCapRank }}</td>
+          <td>
+            <div class="coin-name">
+              @if (coin.imageUrl) {
+                <img [src]="coin.imageUrl" [alt]="coin.name" width="24" height="24" />
+              }
+              <span>{{ coin.name }}</span>
+              <span class="symbol">{{ coin.symbol }}</span>
+            </div>
+          </td>
+          <td>{{ coin.currentPrice | currency: 'USD' : 'symbol' : '1.2-6' }}</td>
+          <td [class.up]="(coin.priceChange24h ?? 0) >= 0" [class.down]="(coin.priceChange24h ?? 0) < 0">
+            {{ coin.priceChange24h | number: '1.2-2' }} %
+          </td>
+          <td>{{ coin.marketCap | currency: 'USD' : 'symbol' : '1.0-0' }}</td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="5">Aún no hay monedas sincronizadas.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+
+  @if (coins().length > 0) {
+    <p class="updated">Última actualización: {{ coins()[0].lastSyncedAt | date: 'medium' }}</p>
+  }
+}

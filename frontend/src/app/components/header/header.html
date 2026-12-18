@@ -1,0 +1,36 @@
+<mat-toolbar class="header">
+    <a mat-button routerLink="/" class="brand">
+        <mat-icon>show_chart</mat-icon>
+        <span>Crypto Tracking</span>
+    </a>
+
+    <span class="spacer"></span>
+
+    <!-- "Monedas en Detalle" -->
+    <button 
+        mat-button 
+        [matMenuTriggerFor]="coinsMenu"
+        #coinsTrigger="matMenuTrigger"
+        (mouseenter)="coinsTrigger.openMenu()"
+    >
+        Monedas
+    </button>
+
+    <mat-menu #coinsMenu="matMenu">
+        @for (coin of coins(); track coin.id){
+            <a mat-menu-item [routerLink]="['/coins', coin.id]">
+                <div class="menu-coin">
+                    <span>{{ coin.name }}</span>
+                </div>
+            </a>
+        } @empty {
+            <button mat-menu-item disabled>No hay monedas disponibles</button>
+        }
+    </mat-menu>
+
+    <!-- "Alertas" -->
+    <a mat-button routerLink="/alerts">
+        <mat-icon>notifications</mat-icon>
+        Alertas
+    </a>
+</mat-toolbar>

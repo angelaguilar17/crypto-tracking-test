@@ -1,0 +1,68 @@
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #2563eb;
+  text-decoration: none;
+  margin-bottom: 16px;
+}
+
+.coin-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+
+  h1 { margin: 0; }
+}
+
+.symbol {
+  color: #888;
+  font-size: 0.6em;
+}
+
+.rank {
+  color: #666;
+  margin: 4px 0 0;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); // se acomoda solo según el ancho
+  gap: 16px;
+  margin: 24px 0;
+}
+
+.stat,
+.chart-card {
+  background: white;
+  border-radius: 8px;
+  padding: 16px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  .label { color: #666; font-size: 0.85em; }
+  .value { font-size: 1.4em; font-weight: 600; }
+  .value.small { font-size: 1em; }
+}
+
+.chart-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  h2 { margin: 0; font-size: 1.1em; }
+}
+
+.chart-container {
+  position: relative;
+  height: 350px;   // Chart.js necesita un contenedor con altura definida
+}
+
+.up { color: #16a34a; }
+.down { color: #dc2626; }
+.error { color: #dc2626; }

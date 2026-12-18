@@ -1,0 +1,71 @@
+<div class="page-header">
+  <div>
+    <h1>Alertas de precio</h1>
+    <p class="subtitle">Se revisa periódicamente</p>
+  </div>
+  <a mat-flat-button color="primary" routerLink="/alerts/new">
+    <mat-icon>add</mat-icon>
+    Nueva alerta
+  </a>
+</div>
+
+@if (loading()) {
+  <p>Cargando alertas...</p>
+}
+
+@if (errorMessage()) {
+  <p class="error">{{ errorMessage() }}</p>
+}
+
+@if (!loading() && !errorMessage()) {
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Moneda</th>
+        <th>Condición</th>
+        <th>Precio objetivo</th>
+        <th>Precio actual</th>
+        <th>Estado</th>
+        <th>Nota</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (alert of alerts(); track alert.id) {
+        <tr>
+          <td>
+            <a [routerLink]="['/coins', alert.coin.id]" class="coin-name">
+              @if (alert.coin.imageUrl) {
+                <img [src]="alert.coin.imageUrl" alt="" width="20" height="20" />
+              }
+              {{ alert.coin.name }}
+            </a>
+          </td>
+          <td>{{ alert.condition === 'above' ? 'Sube por encima de' : 'Baja por debajo de' }}</td>
+          <td>{{ alert.targetPrice | currency: 'USD' : 'symbol' : '1.2-6' }}</td>
+          <td>{{ alert.coin.currentPrice | currency: 'USD' : 'symbol' : '1.2-6' }}</td>
+          <td>
+            @if (alert.status === 'triggered') {
+              <span class="badge triggered" [title]="'Cumplida el ' + (alert.triggeredAt | date: 'medium')">Cumplida</span>
+            } @else {
+              <span class="badge active">Activa</span>
+            }
+          </td>
+          <td class="note">{{ alert.note || '-' }}</td>
+          <td class="actions">
+            <a mat-icon-button [routerLink]="['/alerts', alert.id, 'edit']" title="Editar">
+              <mat-icon>edit</mat-icon>
+            </a>
+            <button mat-icon-button (click)="confirmDelete(alert)" title="Eliminar">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="7">Todavía no tienes alertas. ¡Crea la primera!</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+}

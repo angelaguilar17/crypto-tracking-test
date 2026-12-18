@@ -1,0 +1,27 @@
+.header {
+  background: #1e293b;
+  color: white;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+
+  a, button {
+    color: white;
+    cursor: pointer;
+  }
+}
+
+.brand {
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.menu-coin {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}

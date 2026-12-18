@@ -1,0 +1,62 @@
+<a routerLink="/" class="back-link">
+  <mat-icon>arrow_back</mat-icon>
+  Volver al listado
+</a>
+
+@if (loading()) {
+  <p>Cargando...</p>
+}
+
+@if (errorMessage()) {
+  <p class="error">{{ errorMessage() }}</p>
+}
+
+@if (coin(); as coin) {
+  <!-- Encabezado de la moneda -->
+  <div class="coin-header">
+    @if (coin.imageUrl) {
+      <img [src]="coin.imageUrl" [alt]="coin.name" width="48" height="48" />
+    }
+    <div>
+      <h1>{{ coin.name }} <span class="symbol">{{ coin.symbol }}</span></h1>
+      <p class="rank">Puesto #{{ coin.marketCapRank }} por capitalización</p>
+    </div>
+  </div>
+
+  <!-- Tarjetas con los datos principales -->
+  <div class="stats">
+    <div class="stat">
+      <span class="label">Precio actual</span>
+      <span class="value">{{ coin.currentPrice | currency: 'USD' : 'symbol' : '1.2-6' }}</span>
+    </div>
+    <div class="stat">
+      <span class="label">Variación 24 h</span>
+      <span class="value" [class.up]="(coin.priceChange24h ?? 0) >= 0" [class.down]="(coin.priceChange24h ?? 0) < 0">
+        {{ coin.priceChange24h | number: '1.2-2' }} %
+      </span>
+    </div>
+    <div class="stat">
+      <span class="label">Capitalización</span>
+      <span class="value">{{ coin.marketCap | currency: 'USD' : 'symbol' : '1.0-0' }}</span>
+    </div>
+    <div class="stat">
+      <span class="label">Última actualización</span>
+      <span class="value small">{{ coin.lastSyncedAt | date: 'medium' }}</span>
+    </div>
+  </div>
+}
+
+<!-- La gráfica. El canvas existe siempre (aunque esté oculto) para que Chart.js pueda dibujar en él -->
+<div class="chart-card" [hidden]="loading() || errorMessage()">
+  <div class="chart-title">
+    <h2>Precio de los últimos 7 días</h2>
+    @if (periodChange() !== null) {
+      <span [class.up]="periodChange()! >= 0" [class.down]="periodChange()! < 0">
+        {{ periodChange() | number: '1.2-2' }} %
+      </span>
+    }
+  </div>
+  <div class="chart-container">
+    <canvas #priceChart></canvas>
+  </div>
+</div>
