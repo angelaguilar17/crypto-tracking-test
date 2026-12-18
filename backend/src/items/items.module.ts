@@ -9,5 +9,6 @@ import { ItemsService } from './items.service.js';
   imports: [TypeOrmModule.forFeature([Alert]), CoinsModule],
   controllers: [ItemsController],
   providers: [ItemsService],
+  exports: [ItemsService],
 })
 export class ItemsModule {}

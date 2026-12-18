@@ -3,7 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
 import { CoinsService } from '../coins/coins.services.js';
-import { Alert, AlertStatus } from './entities/alert.entity.js';
+import { Alert, AlertCondition, AlertStatus } from './entities/alert.entity.js';
 import { CreateItemDto } from './dto/create-item.dto.js';
 import { UpdateItemDto } from './dto/update-item.dto.js';
 
@@ -33,6 +33,7 @@ export class ItemsService {
         
         const alert = this.alertRepo.create(dto);
         const saved = await this.alertRepo.save(alert);
+        await this.evaluateAlerts(); // por si ya alcanzó su objetivo
         return this.findOne(saved.id);
     }
 
@@ -49,12 +50,40 @@ export class ItemsService {
             status: AlertStatus.ACTIVE,
             triggeredAt: null,
         });
-
+        await this.evaluateAlerts(); // revisa si los nuevos datos ya se cumple
         return this.findOne(id);
     }
 
     async remove(id: number): Promise<void> {
         const alert = await this.findOne(id); // valida que exista (si no, 404)
         await this.alertRepo.remove(alert);
+    }
+
+    /** Revisa alertas activas y marca cumplidas las que alcanzaron su objetivo. */
+    async evaluateAlerts(): Promise<number> {
+        const activateAlerts = await this.alertRepo.find({
+            where: { status: AlertStatus.ACTIVE },
+        });
+
+        let triggeredCount =  0;
+
+        for (const alert of activateAlerts) {
+            const currentPrice = alert.coin.currentPrice; 
+
+            const reached = 
+                alert.condition === AlertCondition.ABOVE
+                ? currentPrice > alert.targetPrice // precio sube
+                : currentPrice < alert.targetPrice; // precio baja
+
+            if (reached) {
+                await this.alertRepo.update(alert.id, {
+                    status: AlertStatus.TRIGGERED,
+                    triggeredAt: new Date(),
+                });
+                triggeredCount++;
+            }
+        }
+
+        return triggeredCount;
     }
 }

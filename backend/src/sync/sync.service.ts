@@ -3,6 +3,7 @@ import { Cron, CronExpression } from '@nestjs/schedule';
 
 import { CoinsService } from '../coins/coins.services.js';
 import { CoinGeckoClient } from './coingecko.client.js';
+import { ItemsService } from '../items/items.service.js';
 
 @Injectable()
 export class SyncService implements OnApplicationBootstrap {
@@ -11,6 +12,7 @@ export class SyncService implements OnApplicationBootstrap {
     constructor(
         private readonly coinGecko: CoinGeckoClient,
         private readonly coinsService: CoinsService,
+        private readonly itemsService: ItemsService,
     ) {}
 
     /** Sincroniza de una vez al arrancar la app */
@@ -24,6 +26,9 @@ export class SyncService implements OnApplicationBootstrap {
         try {
             const data = await this.coinGecko.getTopCoins(15);
             await this.coinsService.saveMarketData(data);
+            // Evalua las alertas con los precios actualizados
+            const triggered = await this.itemsService.evaluateAlerts();
+
             this.logger.log(`Sincronización completada: ${data.length} monedas.`)
         } catch (error) {
             // Si falla CoinGecko, solo registra error y la app sigue funcionando.
